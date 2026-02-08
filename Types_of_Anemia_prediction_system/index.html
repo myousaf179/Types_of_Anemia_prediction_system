@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Anemia Prediction System</title>
+<style>
+  :root{
+    --bg: #ffffff;
+    --panel: #0b0b0b; /* deep black for strong contrast */
+    --accent: #c8102e; /* red accent */
+    --muted: #6b6b6b;
+    --glass: rgba(11,11,11,0.06);
+    --radius: 12px;
+    --shadow: 0 10px 30px rgba(11,11,11,0.08);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,#fff 0%, #fff 60%, #fff 100%);
+    color: #111;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  /* Header */
+  header{
+    background: var(--panel);
+    color: white;
+    padding:18px 20px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    justify-content:space-between;
+  }
+  .brand{
+    display:flex;align-items:center;gap:12px;
+  }
+  .logo{
+    width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#fff0,#fff);display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.08);
+    box-shadow: 0 4px 14px rgba(200,0,20,0.08), inset 0 1px 0 rgba(255,255,255,0.03);
+  }
+  .logo svg{filter:drop-shadow(0 3px 6px rgba(0,0,0,0.25));}
+  h1{font-size:18px;margin:0}
+  .tagline{font-size:13px;color:rgba(255,255,255,0.8)}
+
+  /* Container */
+  .wrap{max-width:1100px;margin:28px auto;padding:20px}
+  .card{background:var(--bg);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+
+  /* layout */
+  .layout{display:grid;grid-template-columns:1fr 360px;gap:20px;padding:22px}
+  @media (max-width:980px){ .layout{grid-template-columns:1fr} .side{order:2} }
+
+  /* Form column */
+  form{padding:18px}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+  }
+  label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+  input[type="number"], select{
+    width:100%;
+    padding:10px 10px;
+    border:1px solid #e6e6e6;
+    border-radius:10px;
+    outline:none;
+    transition:box-shadow .18s ease, border-color .18s ease, transform .06s ease;
+    font-size:14px;
+  }
+  input[type="number"]:focus, select:focus{
+    box-shadow: 0 6px 18px rgba(200,16,46,0.08);
+    border-color: var(--accent);
+    transform:translateY(-1px);
+  }
+
+  .full{grid-column:1/-1}
+  .controls{display:flex;gap:12px;margin-top:14px}
+  button{
+    background:var(--accent);
+    color:white;padding:11px 14px;border:none;border-radius:10px;font-weight:600;cursor:pointer;
+    box-shadow: 0 8px 24px rgba(200,16,46,0.12); transition:transform .12s ease, box-shadow .12s ease;
+  }
+  button:active{transform:translateY(1px)}
+  button[disabled]{opacity:.6;cursor:default;transform:none}
+
+  .secondary{
+    background:transparent;border:2px solid #e6e6e6;color:var(--panel);padding:9px 12px;border-radius:10px;font-weight:600;
+  }
+
+  /* side summary */
+  .side{padding:18px;border-left:1px dashed rgba(11,11,11,0.04)}
+  .summary{display:flex;flex-direction:column;gap:12px}
+  .summary .box{background:var(--glass);padding:12px;border-radius:10px}
+  .summary h3{margin:0;font-size:14px;color:var(--panel)}
+  .feature-list{max-height:250px;overflow:auto;padding-right:6px}
+  .feature-item{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed rgba(0,0,0,0.03);font-size:13px}
+  .muted{color:var(--muted);font-size:13px}
+
+  /* result card */
+  .result{
+    margin-top:14px;padding:14px;border-radius:10px;background:linear-gradient(180deg,#fff,#fff);
+    box-shadow:inset 0 1px 0 rgba(0,0,0,0.02);
+  }
+  .result .label{font-weight:700;font-size:16px}
+  .confidence{
+    height:14px;border-radius:8px;background:#eee;margin-top:10px;overflow:hidden;
+    border:1px solid rgba(0,0,0,0.03);
+  }
+  .confidence .bar{
+    height:100%;width:0%;background:linear-gradient(90deg, rgba(200,16,46,0.95), rgba(255,121,121,0.85));
+    transition:width .8s cubic-bezier(.2,.9,.25,1);
+  }
+  .confidence .value{font-size:13px;margin-top:8px}
+
+  /* footer */
+  footer{
+    margin-top:28px;padding:14px 20px;text-align:center;color:var(--muted);font-size:13px;
+  }
+
+  /* small UI niceties */
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .spinner{
+    display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,0.12);border-top-color:rgba(255,255,255,0.95);
+    border-radius:50%;animation:spin 1s linear infinite;vertical-align:middle;margin-left:8px
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* responsive tweaks */
+  @media (max-width:620px){
+    .grid{grid-template-columns:1fr}
+    .layout{padding:12px}
+  }
+</style>
+</head>
+<body>
+
+<header style="background:#0b0b0b;color:#fff;padding:18px 20px;
+display:flex;align-items:center;justify-content:space-between;gap:16px;">
+
+  <!-- BRAND -->
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div style="width:48px;height:48px;border-radius:10px;
+      background:linear-gradient(135deg,#fff0,#fff);
+      display:flex;align-items:center;justify-content:center;
+      border:2px solid rgba(255,255,255,0.08);
+      box-shadow:0 4px 14px rgba(200,0,20,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.03);">
+
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        style="filter:drop-shadow(0 3px 6px rgba(0,0,0,0.25));">
+        <path d="M12 2s4.5 5.2 4.5 8.1c0 4.5-4.5 7.9-4.5 7.9S7.5 14.6 7.5 10.1C7.5 7.2 12 2 12 2z"
+          fill="#c8102e"/>
+        <circle cx="12" cy="9.7" r="2.1" fill="#fff" opacity="0.06"/>
+      </svg>
+    </div>
+
+    <div>
+      <h1 style="margin:0;font-size:18px;">Anemia Prediction System</h1>
+      <div style="font-size:13px;color:rgba(255,255,255,0.8);">
+        Quick clinical-style check
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav style="display:flex;align-items:center;gap:14px;">
+
+    <a href="#top"
+      style="color:rgba(255,255,255,0.85);text-decoration:none;
+      font-size:14px;padding:6px 10px;border-radius:8px;">
+      Home
+    </a>
+
+    <a href="#predict"
+      style="background:#c8102e;color:#fff;text-decoration:none;
+      font-size:14px;font-weight:600;padding:6px 12px;
+      border-radius:8px;">
+      Predict
+    </a>
+
+    <a href="#how"
+      style="color:rgba(255,255,255,0.85);text-decoration:none;
+      font-size:14px;padding:6px 10px;border-radius:8px;">
+      How It Works
+    </a>
+
+    <a href="#precautions"
+      style="color:rgba(255,255,255,0.85);text-decoration:none;
+      font-size:14px;padding:6px 10px;border-radius:8px;">
+      Precautions
+    </a>
+
+    <a href="#login"
+      style="color:rgba(255,255,255,0.85);text-decoration:none;
+      font-size:14px;padding:6px 10px;border-radius:8px;">
+      Login
+    </a>
+
+    <a href="#emergency"
+      style="border:1px solid rgba(200,16,46,0.8);
+      color:#fff;text-decoration:none;font-size:14px;
+      padding:6px 12px;border-radius:8px;">
+      Emergency
+    </a>
+
+  </nav>
+</header>
+
+
+<main class="wrap">
+  <div class="card">
+    <div class="layout">
+      <!-- LEFT: form -->
+      <div>
+        <form id="predictForm" autocomplete="off">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div>
+              <strong style="font-size:16px">Enter Patient Values</strong>
+              <div class="hint">features</div>
+            </div>
+            <!-- <div class="muted" style="font-size:13px">Rows in dataset: <strong>15300</strong></div> -->
+          </div>
+
+          <div class="grid" id="inputsGrid">
+            <!-- fields (24) -->
+            <div>
+              <label>GENDER (0/1)</label>
+              <select name="GENDER"><option value="1">1</option><option value="0">0</option></select>
+            </div>
+
+            <div><label>WBC</label><input name="WBC" type="number" step="any" required placeholder="e.g. 6.5"></div>
+            <div><label>NE#</label><input name="NE#" type="number" step="any" required></div>
+            <div><label>LY#</label><input name="LY#" type="number" step="any" required></div>
+            <div><label>MO#</label><input name="MO#" type="number" step="any" required></div>
+            <div><label>EO#</label><input name="EO#" type="number" step="any" required></div>
+            <div><label>BA#</label><input name="BA#" type="number" step="any" required></div>
+            <div><label>RBC</label><input name="RBC" type="number" step="any" required></div>
+            <div><label>HGB</label><input name="HGB" type="number" step="any" required></div>
+            <div><label>HCT</label><input name="HCT" type="number" step="any" required></div>
+            <div><label>MCV</label><input name="MCV" type="number" step="any" required></div>
+            <div><label>MCH</label><input name="MCH" type="number" step="any" required></div>
+            <div><label>MCHC</label><input name="MCHC" type="number" step="any" required></div>
+            <div><label>RDW</label><input name="RDW" type="number" step="any" required></div>
+            <div><label>PLT</label><input name="PLT" type="number" step="any" required></div>
+            <div><label>MPV</label><input name="MPV" type="number" step="any" required></div>
+            <div><label>PCT</label><input name="PCT" type="number" step="any" required></div>
+            <div><label>PDW</label><input name="PDW" type="number" step="any" required></div>
+            <div><label>SD</label><input name="SD" type="number" step="any" required></div>
+            <div><label>TSD</label><input name="TSD" type="number" step="any" required></div>
+            <div><label>SDTSD</label><input name="SDTSD" type="number" step="any" required></div>
+            <div><label>FERRITIN</label><input name="FERRITIN" type="number" step="any" required></div>
+            <div><label>FOLATE</label><input name="FOLATE" type="number" step="any" required></div>
+            <div><label>B12</label><input name="B12" type="number" step="any" required></div>
+
+          </div>
+
+          <div class="controls">
+            <button id="predictBtn" type="submit">Predict Anemia Type</button>
+            <button id="resetBtn" type="button" class="secondary">Reset</button>
+          </div>
+
+          <div id="resultArea" class="result" style="display:none;"></div>
+        </form>
+      </div>
+
+      <!-- RIGHT: summary & help -->
+      <aside class="side">
+        <div class="summary">
+          <div class="box">
+            <h3>Quick Summary</h3>
+            <div class="muted">As you type values, this panel will show filled fields and a preview.</div>
+            <div id="filledPreview" style="margin-top:10px;font-size:13px"></div>
+          </div>
+
+          <div class="box">
+            <h3>Classes (Target)</h3>
+            <div class="muted">Mapping used by the model</div>
+            <ul style="padding-left:16px;margin:8px 0 0 0">
+              <li><strong>0</strong> - Not Anemic / غیر کم خونی</li>
+              <li><strong>1</strong> - HGB Anemia / HGB انیمیا</li>
+              <li><strong>2</strong> - Iron Deficiency / آئرن کی کمی</li>
+              <li><strong>3</strong> - Folate Deficiency / فولیٹ کی کمی</li>
+              <li><strong>4</strong> - B12 Deficiency / B12 کی کمی</li>
+            </ul>
+          </div>
+
+          <div class="box">
+            <h3>Tip</h3>
+            <div class="muted">This is a prediction tool — clinical decision requires professional evaluation.</div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <footer>
+    Built for demo • Anemia Prediction System • &copy; <span id="year"></span>
+  </footer>
+</main>
+
+<script>
+  // set year
+  document.getElementById('year').innerText = new Date().getFullYear();
+
+  const form = document.getElementById('predictForm');
+  const predictBtn = document.getElementById('predictBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const resultArea = document.getElementById('resultArea');
+  const inputsGrid = document.getElementById('inputsGrid');
+  const filledPreview = document.getElementById('filledPreview');
+
+  // update filled preview whenever inputs change
+  const inputs = Array.from(form.querySelectorAll('input, select'));
+  function updatePreview(){
+    const lines = [];
+    inputs.forEach(i=>{
+      const v = i.value;
+      if(v !== '') lines.push(`<div style="display:flex;justify-content:space-between;padding:2px 0"><span>${i.name}</span><strong style="color:${v && i.name==='GENDER' ? '#111' : 'var(--accent)'}">${v}</strong></div>`);
+    });
+    filledPreview.innerHTML = lines.join('');
+  }
+  inputs.forEach(i => i.addEventListener('input', updatePreview));
+  updatePreview();
+
+  // helper: build payload using same column order (the names are the exact ones)
+  function buildPayload(){
+    const data = {};
+    inputs.forEach(i=>{
+      // ensure numeric conversion
+      data[i.name] = Number(i.value);
+    });
+    return data;
+  }
+
+  // show result nicely
+  function showResult(payload){
+    const html = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="label">${payload.label || payload.label_urdu || 'Prediction'}</div>
+          <div class="muted" style="margin-top:6px">${payload.label_urdu ? payload.label_urdu : ''} <small style="display:block">Class: ${payload.class_index ?? '-'}</small></div>
+        </div>
+        <div style="text-align:right">
+          ${payload.confidence != null ? `<div style="font-size:13px;color:var(--muted)">Confidence</div>
+          <div class="confidence" style="width:220px">
+            <div class="bar" id="confBar" style="width:0%"></div>
+          </div>
+          <div class="value" id="confVal">0%</div>` : `<div class="muted">No confidence available</div>`}
+        </div>
+      </div>
+    `;
+    resultArea.innerHTML = html;
+    resultArea.style.display = 'block';
+    // animate confidence bar
+    if(payload.confidence != null){
+      const percent = Math.round(payload.confidence * 100);
+      const bar = document.getElementById('confBar');
+      const val = document.getElementById('confVal');
+      setTimeout(()=>{ bar.style.width = percent + '%'; val.innerText = percent + '%'; }, 60);
+    }
+  }
+
+  // submit handler
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    resultArea.style.display = 'block';
+    resultArea.innerHTML = `<div style="display:flex;align-items:center;gap:10px"><strong>Predicting...</strong><span class="spinner"></span></div>`;
+    predictBtn.disabled = true;
+
+    const payload = buildPayload();
+
+    try{
+      const resp = await fetch('/predict', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+
+      const data = await resp.json();
+      if(resp.ok){
+        // show nice UI
+        showResult(data);
+      } else {
+        resultArea.innerHTML = `<div style="color:#c8102e"><strong>Error:</strong> ${data.error || resp.statusText}<pre style="font-size:12px;color:#444">${data.details ? JSON.stringify(data.details) : ''}</pre></div>`;
+      }
+    } catch(err){
+      resultArea.innerHTML = `<div style="color:#c8102e"><strong>Request failed:</strong> ${err.message}</div>`;
+    } finally {
+      predictBtn.disabled = false;
+    }
+  });
+
+  // reset
+  resetBtn.addEventListener('click', ()=>{
+    inputs.forEach(i=>{
+      if(i.tagName.toLowerCase()==='select') i.value = i.querySelector('option')?.value || '';
+      else i.value = '';
+    });
+    updatePreview();
+    resultArea.style.display = 'none';
+  });
+
+</script>
+</body>
+</html>
